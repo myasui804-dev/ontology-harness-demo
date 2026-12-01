@@ -9,19 +9,22 @@ async function callGemini(prompt: string, apiKey: string): Promise<string> {
   const endpoint =
     "https://generativelanguage.googleapis.com/v1beta/models/gemma-4-31b-it:generateContent";
 
-  const response = await fetch(`${endpoint}?key=${encodeURIComponent(apiKey)}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.2,
-        maxOutputTokens: 8192,
-      },
-    }),
-  });
+  
+  const models = ["gemma-4-31b-it", "gemma-4-26b-a4b-it", "gemini-3.8-flash", "gemini-flash-latest"];
+  let response: Response | null = null;
+  for (const m of models) {
+    response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${apiKey}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 8192 },
+      }),
+    });
+    if (response.ok) break;
+  }
+  if (!response) throw new Error("No response");
+
 
   if (!response.ok) {
     const errText = await response.text().catch(() => "");

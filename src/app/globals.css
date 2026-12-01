@@ -1,26 +1,87 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --background: #060b14;
+  --foreground: #e2e8f0;
+  --panel-bg: #0c1424;
+  --panel-border: #1e2d45;
+  --accent-cyan: #22d3ee;
+  --scrollbar-track: #0a111f;
+  --scrollbar-thumb: #334155;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  accent-color: #22d3ee;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
   }
 }
 
 body {
-  background: var(--background);
+  background: radial-gradient(circle at 18% 0%, rgba(14, 116, 144, 0.14), transparent 40%),
+    radial-gradient(circle at 82% 0%, rgba(30, 64, 175, 0.12), transparent 36%),
+    var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+:where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+.ops-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(30, 45, 69, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 45, 69, 0.28) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* React Flow Dark Ops Overrides */
+.react-flow__controls {
+  background: #0f172a !important;
+  border: 1px solid #24344d !important;
+  border-radius: 0.5rem !important;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+}
+
+.react-flow__controls-button {
+  background: #0f172a !important;
+  border-bottom: 1px solid #1e293b !important;
+  fill: #cbd5e1 !important;
+  color: #cbd5e1 !important;
+}
+
+.react-flow__controls-button:hover {
+  background: #1e293b !important;
+  fill: #22d3ee !important;
+}
+
+.react-flow__attribution {
+  background: rgba(6, 11, 20, 0.7) !important;
+  color: #64748b !important;
+}
+
+@media (forced-colors: active) {
+  .status-indicator {
+    border: 2px solid ButtonText;
+  }
 }

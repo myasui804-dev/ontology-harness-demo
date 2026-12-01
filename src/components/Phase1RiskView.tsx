@@ -138,7 +138,7 @@ export function Phase1RiskView() {
                 <span className="font-mono font-bold text-emerald-300">{depMain.prt01Stock}個</span>
               </div>
               <div className="mt-1 text-[11px] text-slate-400">
-                輸送ルート候補: TRN-01 (欠航中) / TRN-02 (48h・利用可)
+                輸送ルート候補: TRN-01 (表面36h→複合制約で実効78h・除外) / TRN-02 (48h・適合)
               </div>
             </div>
           </div>

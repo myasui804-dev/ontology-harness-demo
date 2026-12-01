@@ -309,7 +309,7 @@ function OntologyGraphInner({
           title: trn01.name,
           metrics: [
             `所要時間: ${trn01.durationHours}時間`,
-            `制約: 悪天候欠航中`,
+            `制約: 付帯+42h(実効78h)`,
           ],
           badge: "ルール除外（利用不可）",
           tone: "muted",
@@ -456,7 +456,7 @@ function OntologyGraphInner({
         id: "e-main-trn01",
         source: "DEP-MAIN",
         target: "TRN-01",
-        label: "欠航・除外",
+        label: "実効78h・除外",
         ...edgeStyle(false, false, true),
       },
       {

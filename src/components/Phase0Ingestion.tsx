@@ -247,7 +247,7 @@ export function Phase0Ingestion() {
                   <li>• [MSN-01] --(割当装備)--&gt; [AST-01]</li>
                   <li>• [AST-01] --(整備交換 所要2)--&gt; [PRT-01]</li>
                   <li>• [PRT-01] --(在庫照会)--&gt; [DEP-RMT] / [DEP-MAIN]</li>
-                  <li>• [DEP-MAIN] --(輸送制約付リンク)--&gt; [TRN-01(欠航)] / [TRN-02(利用可)]</li>
+                  <li>• [DEP-MAIN] --(輸送公理リンク)--&gt; [TRN-01(表面36h/実効78h)] / [TRN-02(48h適合)]</li>
                 </ul>
               </div>
 

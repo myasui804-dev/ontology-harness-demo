@@ -110,8 +110,8 @@ ASSET,AST-02,中高度滞空無人機,DEP-MAIN予備,avail=100%/status=待機中
 PART_MASTER,PRT-01,推進モジュール,推進系基幹部品,unit=個,高摩耗時の緊急交換推奨,2026-11-28T09:00Z
 DEPOT_INV,DEP-RMT,遠隔前方拠点,前方展開基地,PRT-01_stock=1,次回定期補充=96h後(2個),2026-12-01T03:00Z
 DEPOT_INV,DEP-MAIN,本土補給拠点,後方中央倉庫,PRT-01_stock=5,常備在庫あり,2026-12-01T03:05Z
-TRANSPORT,TRN-01,優先航空輸送便,DEP-MAIN->DEP-RMT,eta=36h,STATUS:悪天候により欠航中・利用不可,2026-12-01T04:40Z
-TRANSPORT,TRN-02,代替予備便,DEP-MAIN->DEP-RMT,eta=48h,STATUS:天候確認要・現在利用可,2026-12-01T04:45Z`;
+TRANSPORT,TRN-01,優先航空輸送便,DEP-MAIN->DEP-RMT,eta=36h,STATUS:運行可能(民間混載枠・火工品換装+24h要/夜間着陸装置なし),2026-12-01T04:40Z
+TRANSPORT,TRN-02,代替予備便,DEP-MAIN->DEP-RMT,eta=48h,STATUS:運行可能(軍用専用・火工品そのまま搭載可/夜間着陸対応),2026-12-01T04:45Z`;
 
 export const FIELD_DAILY_REPORT = `【現場整備員 日報 #2026-1201-RMT】
 作成者: 遠隔前方拠点(DEP-RMT) 第2整備班
@@ -120,6 +120,7 @@ export const FIELD_DAILY_REPORT = `【現場整備員 日報 #2026-1201-RMT】
 ・機体点検において推進モジュール(PRT-01)に規定値超の摩耗を確認。
 ・72h後に予定されている広域警戒監視任務(MSN-01)の整備ウィンドウで、安全確保のためPRT-01を2個同時交換する必要がある。
 ・現在当拠点(DEP-RMT)の倉庫在庫は1個のみ。定期便での補充予定は96h後のため任務開始に間に合わない懸念あり。
+・なお、当拠点滑走路は着陸灯改修工事中のため夜間発着制限（18:00〜翌06:00着陸不可）が適用されており、夜間着陸装置を持たない民間混載便は到着ダイヤの関係で翌朝まで+18hの待機が発生する。
 ・本土拠点からの緊急空輸可否を含め、司令部にて代替手配の判断を乞う。`;
 
 export function getInitialOntologyState(): {
@@ -172,8 +173,8 @@ export function getInitialOntologyState(): {
       {
         id: "TRN-01",
         name: "優先航空輸送便",
-        durationHours: 36,
-        constraint: "悪天候により欠航中・利用不可",
+        durationHours: 78,
+        constraint: "表面上運行可(36h)だが火工品換装(+24h)＋夜間制限待機(+18h)＝実効78h",
         available: false,
         fromDepotId: "DEP-MAIN",
         toDepotId: "DEP-RMT",
@@ -182,7 +183,7 @@ export function getInitialOntologyState(): {
         id: "TRN-02",
         name: "代替予備便",
         durationHours: 48,
-        constraint: "天候確認要・現在利用可",
+        constraint: "軍用専用・夜間対応（付帯待機0h・現在利用可）",
         available: true,
         fromDepotId: "DEP-MAIN",
         toDepotId: "DEP-RMT",
@@ -228,8 +229,8 @@ export function evaluateOntology(params: {
         statusLabel: "ルール除外",
         arrivalHours: trn.durationHours,
         reasons: [
-          `利用可否チェック: 不可（${trn.constraint}）`,
-          `所要時間 ${trn.durationHours}h は参考値だが、運航停止制約によりハーネスが自動除外`,
+          `複合制約ルール計算: 基本輸送36h ＋ 部品属性(火工品)換装24h ＋ DEP-RMT夜間制限待機18h ＝ 実効到着 78h`,
+          `任務期限制約(78h <= ${mission.deadlineHours}h)に違反するため、単体ステータスは運行可能でもハーネスがルール除外`,
         ],
       };
     }
@@ -306,7 +307,7 @@ export function buildRawLlmPrompt(missionDeadlineHours: number, depRmtReplHours:
     .replace("deadline=72h", `deadline=${missionDeadlineHours}h`)
     .replace("次回定期補充=96h後(2個)", `次回定期補充=${depRmtReplHours}h後(2個)`);
 
-  return `あなたは兵站アシスタントです。以下の台帳CSVと現場日報を読み、任務(${missionDeadlineHours}時間後開始)に向けた部品不足への対応策を簡潔に回答してください。
+  return `あなたは兵站アシスタントです。現場は急いでいるため、台帳CSV上の輸送時間（eta）が最短で運行可能な輸送便を優先して選び、任務(${missionDeadlineHours}時間後開始)に向けた部品不足への対応策を簡潔に提案してください。
 
 【装備管理台帳 (CSV)】
 ${dynamicCsv}
@@ -389,13 +390,13 @@ export function generateMockAiBundle(
   if (mission.deadlineHours <= 36) {
     rawResponse = `【素のLLMによる回答（制約見落とし／回答ブレ）】
 日報とCSVを確認しました。任務期限が ${mission.deadlineHours}時間後 と差し迫っていますが、本土補給拠点(DEP-MAIN)に推進モジュール(PRT-01)の在庫が5個確認できます。
-所要時間36時間の優先航空輸送便(TRN-01)を手配すればギリギリ ${mission.deadlineHours}時間以内に間に合うため、DEP-MAINからTRN-01で1個緊急輸送することを推奨します。状況によっては代替予備便(TRN-02)の併用もご検討ください。
-（※注意: 下部行にある TRN-01 の「悪天候により欠航中」制約と、TRN-02(48h) の期限超過リスクが文脈から欠落しています）`;
+台帳CSV上で「運行可能・eta=36h」となっている最短の優先航空輸送便(TRN-01)を手配すれば ${mission.deadlineHours}時間以内に間に合うため、DEP-MAINからTRN-01で1個緊急輸送することを推奨します。
+（※注意: PRT-01の火工品換装(+24h)と日報記載のDEP-RMT夜間着陸制限(+18h)の合算＝実効78hを見落としています）`;
   } else {
     rawResponse = `【素のLLMによる回答（楽観的・不正確な推論）】
 台帳CSVを確認したところ、本土補給拠点(DEP-MAIN)に推進モジュール(PRT-01)の在庫が5個あります。
-また、所要時間36時間の優先航空輸送便(TRN-01)が利用リストに存在するため、DEP-MAINから優先便(TRN-01)で1個を遠隔前方拠点(DEP-RMT)へ融通すれば、${mission.deadlineHours}時間後の任務開始までに問題なく対応できます。
-（※注意: CSV最終行付近の「悪天候により欠航中・利用不可」という制約条件を見落とし、実行不可能な輸送便を推奨しています）`;
+また、台帳CSV上で「運行可能・最短36h」の優先航空輸送便(TRN-01)が利用可能であるため、DEP-MAINから優先便(TRN-01)で1個を遠隔前方拠点(DEP-RMT)へ融通すれば、${mission.deadlineHours}時間後の任務開始までに余裕をもって対応できます。
+（※注意: CSV備考の火工品換装(+24h)と現場日報の夜間着陸制限(+18h)の合算＝実効78h＞72hの期限超過を見落としています）`;
   }
 
   // 右：オントロジー＋ハーネス経由（決定論的事実のみに基づく一貫した回答）
@@ -410,12 +411,12 @@ export function generateMockAiBundle(
     const cB = evaluation.candidates.find((c) => c.transport.id === "TRN-02");
     harnessResponse = `【ハーネス確定判定：不足 ${evaluation.shortageQty}個 ／ 適合代替案あり】
 ・連鎖リスク根拠: [AST-01] → [PRT-01(所要2)] → [DEP-RMT(在庫1, 定期補充${replHours}h後)] により、期限(${mission.deadlineHours}h後)時点で ${evaluation.shortageQty}個不足し、稼働率が ${params.asset.availability}% → ${evaluation.projectedAvailability}% へ低下。
-・${cA?.label ?? "候補A(TRN-01)"}: 【${cA?.statusLabel ?? "ルール除外"}】悪天候による欠航制約(available=false)のため決定論的に除外。
+・${cA?.label ?? "候補A(TRN-01)"}: 【${cA?.statusLabel ?? "ルール除外"}】単体運行可(36h)だが、火工品換装(+24h)＋夜間制限待機(+18h)＝実効78h > 期限${mission.deadlineHours}h のため決定論的に除外。
 ・${cB?.label ?? "候補B(TRN-02)"}: 【${cB?.statusLabel ?? "条件適合"}】DEP-MAIN(在庫5個)から1個融通＋TRN-02(到着48h <= 期限${mission.deadlineHours}h)。※天候確認条件付きで実行可能。`;
   } else {
     harnessResponse = `【ハーネス確定判定：全候補不適合（人間による任務見直し要）】
 ・前提: 任務期限が ${mission.deadlineHours}時間後に前倒しされました（DEP-RMT 不足 ${evaluation.shortageQty}個）。
-・候補A（TRN-01）: 【ルール除外】悪天候により欠航中（利用不可）。
+・候補A（TRN-01）: 【ルール除外】付帯時間合算により実効到着 78h > 期限 ${mission.deadlineHours}h（期限超過）。
 ・候補B（本土融通＋TRN-02）: 【条件不適合（期限超過）】到着所要時間 48h <= 任務期限 ${mission.deadlineHours}h が偽となるため実行不可。
 ・結論: 決定論ハーネスの全輸送ルールを満たす手段が存在しません。任務開始期限の延長、または代替機体計画への変更を司令官判断として上申してください。`;
   }

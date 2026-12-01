@@ -10,11 +10,20 @@ import {
   GitBranch,
   Link2,
   Loader2,
+  ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
 import { FIELD_DAILY_REPORT, RAW_LEDGER_CSV } from "@/lib/ontology";
 import { useDemoStore } from "@/store/useDemoStore";
 import { UmlClassDiagramModal } from "@/components/UmlClassDiagramModal";
+
+const SAFETY_REGULATION_DOC = `[安全輸送規定・危険物取扱規則 REV-2026.04]
+・対象品目: PRT-01（高出力推進モジュール / 火工品・危険物等級 Class-1.4S）
+・民間混載輸送（TRN-01等）適用時: 専用防爆コンテナへの換装および税関・保安検査のため、基本輸送時間に対し一律 +24時間 の追加所要時間が発生する。
+・軍用専用輸送（TRN-02等）適用時: 軍規格コンテナ直載が可能なため、換装追加時間は +0時間。
+
+[遠隔前方拠点 DEP-RMT 飛行場運用規則]
+・夜間着陸制限: 滑走路灯火制限により夜間着陸非対応機の着陸不可。夜間非対応便（TRN-01等）は翌朝待機のため一律 +18時間 の遅延が発生する。`;
 
 const INGEST_STEPS = [
   { step: 1, label: "CSV台帳・非構造化日報のトークン抽出＆正規化" },
@@ -89,7 +98,7 @@ export function Phase0Ingestion() {
               <div className="flex items-center gap-2">
                 <FileSpreadsheet className="h-4 w-4 text-amber-300" aria-hidden="true" />
                 <h3 className="text-sm font-bold text-slate-200">
-                  データソース①：装備管理台帳（CSV形式）
+                  データソース①（システムA DB）：装備管理台帳（CSV形式）
                 </h3>
               </div>
               <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-400">
@@ -107,9 +116,29 @@ export function Phase0Ingestion() {
           <div className="rounded-xl border border-slate-800 bg-[#0b1322] p-4">
             <div className="mb-2.5 flex items-center justify-between">
               <div className="flex items-center gap-2">
+                <ShieldAlert className="h-4 w-4 text-rose-300" aria-hidden="true" />
+                <h3 className="text-sm font-bold text-slate-200">
+                  データソース②（システムB DB）：安全輸送規定・飛行場運用規則
+                </h3>
+              </div>
+              <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-400">
+                safety_transport_reg.txt
+              </span>
+            </div>
+            <p className="mb-2 text-[11px] text-slate-400">
+              危険物等級（Class-1.4S）の専用コンテナ換装（+24h）と遠隔拠点の夜間着陸制限（+18h）を定めた規定文書です。
+            </p>
+            <pre className="max-h-44 overflow-auto whitespace-pre-wrap rounded-lg border border-slate-800 bg-[#050911] p-3 font-mono text-[11px] leading-relaxed text-slate-200">
+              {SAFETY_REGULATION_DOC}
+            </pre>
+          </div>
+
+          <div className="rounded-xl border border-slate-800 bg-[#0b1322] p-4">
+            <div className="mb-2.5 flex items-center justify-between">
+              <div className="flex items-center gap-2">
                 <FileText className="h-4 w-4 text-sky-300" aria-hidden="true" />
                 <h3 className="text-sm font-bold text-slate-200">
-                  データソース②：現場整備員の日報テキスト
+                  データソース③（非構造化データ）：現場整備員の日報テキスト
                 </h3>
               </div>
               <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-400">

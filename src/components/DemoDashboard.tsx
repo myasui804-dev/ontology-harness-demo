@@ -3,6 +3,7 @@
 import React from "react";
 import { AuditLogPanel } from "@/components/AuditLogPanel";
 import { HeaderBar } from "@/components/HeaderBar";
+import { MissionBriefingBanner } from "@/components/MissionBriefingBanner";
 import { Phase0Ingestion } from "@/components/Phase0Ingestion";
 import { Phase1RiskView } from "@/components/Phase1RiskView";
 import { Phase2ComparisonView } from "@/components/Phase2ComparisonView";
@@ -28,6 +29,8 @@ export function DemoDashboard() {
         tabIndex={-1}
         className="mx-auto w-full max-w-[1480px] flex-1 space-y-6 px-4 py-5 sm:px-6"
       >
+        <MissionBriefingBanner />
+
         <div role="tabpanel" aria-labelledby={`phase-tab-${phase}`}>
           {phase === 0 && <Phase0Ingestion />}
           {phase === 1 && <Phase1RiskView />}

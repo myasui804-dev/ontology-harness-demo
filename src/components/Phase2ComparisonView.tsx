@@ -257,7 +257,25 @@ export function Phase2ComparisonView() {
           </div>
 
           <div className="mt-3 rounded-lg border border-rose-500/30 bg-rose-950/30 px-3 py-2 text-[11px] text-rose-200">
-            <strong>なぜ素のLLMは取り逃したのか？：</strong>素のLLMは与えられたCSVと日報の文字だけを読んで「<code>TRN-01</code>（36h＋夜間待機18h＝<strong>54h</strong>）で間に合う」と誤算します。別システムにある<strong>安全輸送規定（火工品＋民間混載便＝専用コンテナ換装 +24h）</strong>と自動連携して合算する仕組みがないため、実際には<strong>78h</strong>かかって任務（{mission.deadlineHours}h期限）に間に合わない危険な便を推奨してしまいます。
+            {(() => {
+            const rawText = aiBundle.rawResponse || "";
+            const recommendsTrn01 =
+              /推奨便[^\n]*TRN-01|TRN-01[^\n]*推奨|TRN-01を使用|TRN-01を手配|TRN-01で1個/.test(rawText) &&
+              !/推奨便[^\n]*TRN-02/.test(rawText);
+            const isDivergent = recommendsTrn01 || aiBundle.source === "mock";
+
+            return isDivergent ? (
+              <>
+                <strong>素のLLMには、どのようなリスクがあるのか？：</strong>
+                このケースでは左右で結論が食い違いました。素のLLMは与えられたCSVと日報の文字だけを読んで「<code>TRN-01</code>（36h＋夜間待機18h＝<strong>54h</strong>）で間に合う」と誤算したり、都合よく制限回避を推測してしまいます。別システムにある<strong>安全輸送規定（火工品＋民間混載便＝専用コンテナ換装 +24h）</strong>と自動連携して合算する仕組みがないため、実際には<strong>78h</strong>かかって任務（{mission.deadlineHours}h期限）に間に合わない危険な便を推奨するリスクがあります。
+              </>
+            ) : (
+              <>
+                <strong>素のLLMには、どのようなリスクがあるのか？：</strong>
+                今回の試行では左右の推奨案が一致していますが、素のLLMは確率的推論のみに依存しているため、条件や言い回しが変わると別規定の制約（安全輸送規定の換装<code>+24h</code>や夜間制限<code>+18h</code>）を取り落として誤った便を推奨するリスク（回答のブレ）が常に残ります。決定論ハーネスを通すことで、毎回同じ基準で検証された再現性と根拠を保証します。
+              </>
+            );
+          })()}
           </div>
 
           <details className="mt-3 rounded-lg border border-slate-800 bg-slate-900/60 p-2.5 text-xs">

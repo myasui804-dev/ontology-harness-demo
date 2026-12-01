@@ -1,17 +1,19 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   Activity,
   Bot,
   Database,
   GitBranch,
+  Layers,
   RotateCcw,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { PhaseId } from "@/lib/ontology";
 import { useDemoStore } from "@/store/useDemoStore";
+import { SystemArchitectureModal } from "@/components/SystemArchitectureModal";
 
 const PHASES: Array<{
   id: PhaseId;
@@ -54,6 +56,7 @@ export function HeaderBar() {
   const setPhase = useDemoStore((s) => s.setPhase);
   const setAiMode = useDemoStore((s) => s.setAiMode);
   const resetDemo = useDemoStore((s) => s.resetDemo);
+  const [archOpen, setArchOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#070d18]/95 backdrop-blur-md">
@@ -136,6 +139,16 @@ export function HeaderBar() {
               </button>
             </div>
 
+            {/* System Architecture Button */}
+            <button
+              type="button"
+              onClick={() => setArchOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/50 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 transition-colors hover:border-sky-400 hover:bg-sky-500/25"
+            >
+              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>システム構造図</span>
+            </button>
+
             {/* Reset Demo Button */}
             <button
               type="button"
@@ -191,6 +204,7 @@ export function HeaderBar() {
           </div>
         </nav>
       </div>
+      <SystemArchitectureModal open={archOpen} onClose={() => setArchOpen(false)} />
     </header>
   );
 }

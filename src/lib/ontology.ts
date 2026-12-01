@@ -411,26 +411,36 @@ export function generateMockAiBundle(
 （※注意: CSVと日報には「専用コンテナ換装・保安検査に+28hかかる」という別部門の安全輸送規定が書かれていないため、28h+18h=46hと誤算し、実際は78hかかるTRN-01を推奨しています）`;
   }
 
-  // 右：オントロジー＋ハーネス経由（決定論的事実のみに基づく一貫した回答）
+  // 右：オントロジー＋ハーネス経由（左ペインと完全に同じ3セクション構造で出力）
   let harnessResponse = "";
   if (!evaluation.hasCascadeRisk) {
-    harnessResponse = `【ハーネス確定判定：正常（追加緊急輸送不要）】
-・在庫充足判定: DEP-RMT 現在在庫(${depRmt.prt01Stock}個) + 期限内定期補充(${replHours}h後 / ${evaluation.inTimeReplenishmentQty}個) = ${evaluation.effectiveRmtStock}個 >= 所要数(${params.part.requiredQty}個)。
-・連鎖リスク: 解消済み（${params.asset.id} 稼働率 ${params.asset.availability}% 維持）。
-・結論: 定期補充が任務期限(${mission.deadlineHours}h)内に完了するため、本土からの緊急融通タスク起票は不要です。`;
+    harnessResponse = `【結論・推奨アクション】
+遠隔前方拠点（DEP-RMT）の定期補充が ${replHours}時間後に完了し任務期限（${mission.deadlineHours}時間後）に間に合うため、追加の緊急空輸は不要です [MSN-01] [PRT-01]。
+
+【採用理由（通常補充計画の維持）】
+・期限内の在庫充足：現在在庫 1個 ＋ 期限内定期補充 ${evaluation.inTimeReplenishmentQty}個 ＝ 合計 ${evaluation.effectiveRmtStock}個となり、所要数 2個を充足します。
+・機体稼働率の維持：${params.asset.id} の稼働率 ${params.asset.availability}% を維持でき、連鎖リスクは解消されています。
+
+【除外した緊急輸送便】
+・TRN-01（実効74h）／ TRN-02（48h）は、いずれも現時点で緊急融通タスクを起票する必要がありません。`;
   } else if (evaluation.recommendedCandidate) {
-    const cA = evaluation.candidates.find((c) => c.transport.id === "TRN-01");
-    const cB = evaluation.candidates.find((c) => c.transport.id === "TRN-02");
-    harnessResponse = `【ハーネス確定判定：不足 ${evaluation.shortageQty}個 ／ 適合代替案あり】
-・連鎖リスク根拠: [AST-01] → [PRT-01(所要2)] → [DEP-RMT(在庫1, 定期補充${replHours}h後)] により、期限(${mission.deadlineHours}h後)時点で ${evaluation.shortageQty}個不足し、稼働率が ${params.asset.availability}% → ${evaluation.projectedAvailability}% へ低下。
-・${cA?.label ?? "候補A(TRN-01)"}: 【${cA?.statusLabel ?? "ルール除外"}】専用コンテナ換装(+28h)＋夜間制限(+18h)＝実効74h > 期限${mission.deadlineHours}h のため自動除外。
-・${cB?.label ?? "候補B(TRN-02)"}: 【${cB?.statusLabel ?? "条件適合"}】DEP-MAIN(在庫5個)から1個融通＋TRN-02(到着48h <= 期限${mission.deadlineHours}h)。※天候確認条件付きで実行可能。`;
+    harnessResponse = `【結論・推奨アクション】
+本土補給拠点の在庫（5個）から不足分の推進モジュール1個を即時融通し、代替予備便（TRN-02）で緊急空輸してください。任務期限の${mission.deadlineHours - 48}時間前（48時間後）に到着し、機体稼働率の急落（90%→50%）を防げます [MSN-01] [PRT-01] [TRN-02]。
+
+【採用理由（TRN-02）】
+・期限内の確実な到着（${mission.deadlineHours - 48}時間の余裕）：48時間後に前方拠点へ到着するため、${mission.deadlineHours}時間後の任務開始前に十分な整備時間を確保できます [MSN-01] [TRN-02]。
+・付帯待機ゼロの適合機材：軍用防爆専用かつ夜間着陸に対応しているため、危険物搭載に伴うコンテナ換装や夜間制限による遅延が発生しません [TRN-02]。
+・十分な本土在庫：現地では1個不足し定期補充（${replHours}時間後）も間に合いませんが、本土の在庫5個から即時引き当てが可能です [PRT-01]。
+
+【除外根拠（TRN-01の安全規定適用と実効74hの計算内訳）】
+・優先航空輸送便（TRN-01）は、基本輸送28h ＋ 安全輸送規定による専用コンテナ換装・保安検査28h ＋ 夜間制限待機18h ＝ 実効74時間となり、任務期限（${mission.deadlineHours}時間後）を超過するためルール除外しました [TRN-01]。`;
   } else {
-    harnessResponse = `【ハーネス確定判定：全候補不適合（人間による任務見直し要）】
-・前提: 任務期限が ${mission.deadlineHours}時間後に前倒しされました（DEP-RMT 不足 ${evaluation.shortageQty}個）。
-・候補A（TRN-01）: 【ルール除外】付帯時間合算により実効到着 74h > 期限 ${mission.deadlineHours}h（期限超過）。
-・候補B（本土融通＋TRN-02）: 【条件不適合（期限超過）】到着所要時間 48h <= 任務期限 ${mission.deadlineHours}h が偽となるため実行不可。
-・結論: 決定論ハーネスの全輸送ルールを満たす手段が存在しません。任務開始期限の延長、または代替機体計画への変更を司令官判断として上申してください。`;
+    harnessResponse = `【結論・推奨アクション】
+任務開始期限が ${mission.deadlineHours}時間後に短縮されたため、全輸送手段が期限内に到着不可能です。任務開始期限の延長、または代替機体計画への変更を司令官判断として上申してください [MSN-01]。
+
+【不適合判定の根拠】
+・代替予備便（TRN-02）：到着所要時間 48時間 ＞ 任務期限 ${mission.deadlineHours}時間（${48 - mission.deadlineHours}時間超過のため不適合）。
+・優先航空輸送便（TRN-01）：基本28h ＋ コンテナ換装28h ＋ 夜間待機18h ＝ 実効74時間 ＞ 任務期限 ${mission.deadlineHours}時間（ルール除外）。`;
   }
 
   return {

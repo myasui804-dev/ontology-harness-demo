@@ -57,6 +57,14 @@ export function Phase2ComparisonView() {
   const depRmt = depots.find((d) => d.id === "DEP-RMT") ?? depots[0];
   const replHours = depRmt.nextReplenishmentHours ?? 96;
 
+  const formatCleanResponse = (text: string) =>
+    text
+      .replace(/^#{1,4}\s*/gm, "")
+      .replace(/\*\*/g, "")
+      .replace(/^---$/gm, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+
   const rawPrompt = buildRawLlmPrompt(mission.deadlineHours, replHours);
   const harnessPrompt = buildHarnessPrompt(
     { mission, asset, part, depots, transports },
@@ -273,21 +281,24 @@ export function Phase2ComparisonView() {
           </div>
 
           <div className="flex-1 rounded-lg border border-rose-900/60 bg-[#070b14] p-3.5 text-xs leading-relaxed text-slate-200 whitespace-pre-wrap">
-            {aiLoading ? "推論中..." : aiBundle.rawResponse}
+            {aiLoading ? "推論中..." : formatCleanResponse(aiBundle.rawResponse)}
           </div>
 
           <div className="mt-3 rounded-lg border border-rose-500/30 bg-rose-950/30 px-3 py-2 text-[11px] text-rose-200">
             {(() => {
-            const rawText = aiBundle.rawResponse || "";
-            const recommendsTrn01 =
-              /推奨便[^\n]*TRN-01|TRN-01[^\n]*推奨|TRN-01を使用|TRN-01を手配|TRN-01で1個/.test(rawText) &&
-              !/推奨便[^\n]*TRN-02/.test(rawText);
-            const isDivergent = recommendsTrn01 || aiBundle.source === "mock";
+            const rawText = formatCleanResponse(aiBundle.rawResponse || "");
+            const misses74hRule = !/74\s*(h|時間)/.test(rawText);
+            const mentionsTrn01AsFastest =
+              /TRN-01/.test(rawText) &&
+              (/46\s*(h|時間)/.test(rawText) || /推奨[^\n]*TRN-01|TRN-01[^\n]*推奨/.test(rawText));
+            const isDivergent =
+              aiBundle.source === "mock" ||
+              (evaluation.hasCascadeRisk && (misses74hRule || mentionsTrn01AsFastest));
 
             return isDivergent ? (
               <>
                 <strong>素のLLMには、どのようなリスクがあるのか？：</strong>
-                このケースでは左右で結論が食い違いました。素のLLMは与えられたCSVと日報の文字だけを読んで「<code>TRN-01</code>（28h＋夜間待機18h＝<strong>46h</strong>）で間に合う」と誤算したり、都合よく制限回避を推測してしまいます。別システムにある<strong>安全輸送規定（火工品＋民間混載便＝専用コンテナ換装・保安検査 +28h）</strong>と自動連携して合算する仕組みがないため、実際には<strong>74h</strong>かかって任務（{mission.deadlineHours}h期限）に間に合わない危険な便を推奨するリスクがあります。
+                このケースでは左右で結論が食い違いました。素のLLMは手元のCSVと日報の数値だけを読んで「<code>TRN-01</code>（28h＋夜間待機18h＝<strong>46h</strong>）が最速で間に合う」と誤推奨してしまいます。別システムにある<strong>安全輸送規定（火工品＋民間混載便＝専用コンテナ換装・保安検査 +28h）</strong>と自動連携して合算する仕組みがないため、実際には<strong>74h</strong>かかって任務（{mission.deadlineHours}h期限）に間に合わない危険な便を推奨するリスクがあります。
               </>
             ) : (
               <>
@@ -395,7 +406,7 @@ export function Phase2ComparisonView() {
           </div>
 
           <div className="flex-1 rounded-lg border border-emerald-900/60 bg-[#070b14] p-3.5 text-xs leading-relaxed text-slate-200 whitespace-pre-wrap">
-            {aiLoading ? "推論中..." : aiBundle.harnessResponse}
+            {aiLoading ? "推論中..." : formatCleanResponse(aiBundle.harnessResponse)}
           </div>
 
           <details className="mt-3 rounded-lg border border-slate-800 bg-slate-900/60 p-2.5 text-xs">

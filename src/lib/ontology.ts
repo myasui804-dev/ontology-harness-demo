@@ -107,11 +107,11 @@ export const RAW_LEDGER_CSV = `record_type,id,name,location_or_role,metric_or_st
 MISSION,MSN-01,南西諸島・広域警戒監視任務,南西空域,deadline=72h,高優先度・連続監視要件,2026-12-01T01:00Z
 ASSET,AST-01,長時間滞空型無人機,DEP-RMT配備,avail=90%/status=運用中,推進モジュール点検周期到達,2026-12-01T02:10Z
 ASSET,AST-02,中高度滞空無人機,DEP-MAIN予備,avail=100%/status=待機中,別任務割当済(転用不可),2026-12-01T02:15Z
-PART_MASTER,PRT-01,推進モジュール,推進系基幹部品,unit=個,高摩耗時の緊急交換推奨,2026-11-28T09:00Z
+PART_MASTER,PRT-01,推進モジュール,推進系基幹部品,unit=個,危険物等級:Class-1.4S(火工品内蔵)/高摩耗時緊急交換推奨,2026-11-28T09:00Z
 DEPOT_INV,DEP-RMT,遠隔前方拠点,前方展開基地,PRT-01_stock=1,次回定期補充=96h後(2個),2026-12-01T03:00Z
 DEPOT_INV,DEP-MAIN,本土補給拠点,後方中央倉庫,PRT-01_stock=5,常備在庫あり,2026-12-01T03:05Z
-TRANSPORT,TRN-01,優先航空輸送便,DEP-MAIN->DEP-RMT,eta=36h,STATUS:運行可能(民間混載枠・火工品換装+24h要/夜間着陸装置なし),2026-12-01T04:40Z
-TRANSPORT,TRN-02,代替予備便,DEP-MAIN->DEP-RMT,eta=48h,STATUS:運行可能(軍用専用・火工品そのまま搭載可/夜間着陸対応),2026-12-01T04:45Z`;
+TRANSPORT,TRN-01,優先航空輸送便,DEP-MAIN->DEP-RMT,eta=36h,STATUS:運行可能(機材仕様:民間混載枠・非防爆/夜間着陸装置なし),2026-12-01T04:40Z
+TRANSPORT,TRN-02,代替予備便,DEP-MAIN->DEP-RMT,eta=48h,STATUS:運行可能(機材仕様:軍用防爆専用機/夜間着陸対応),2026-12-01T04:45Z`;
 
 export const FIELD_DAILY_REPORT = `【現場整備員 日報 #2026-1201-RMT】
 作成者: 遠隔前方拠点(DEP-RMT) 第2整備班
@@ -174,7 +174,7 @@ export function getInitialOntologyState(): {
         id: "TRN-01",
         name: "優先航空輸送便",
         durationHours: 78,
-        constraint: "表面上運行可(36h)だが火工品換装(+24h)＋夜間制限待機(+18h)＝実効78h",
+        constraint: "表面運行可(36h)だが公理R-402(Class-1.4S×非防爆:+24h)＋夜間制限(+18h)＝実効78h",
         available: false,
         fromDepotId: "DEP-MAIN",
         toDepotId: "DEP-RMT",
@@ -229,8 +229,8 @@ export function evaluateOntology(params: {
         statusLabel: "ルール除外",
         arrivalHours: trn.durationHours,
         reasons: [
-          `複合制約ルール計算: 基本輸送36h ＋ 部品属性(火工品)換装24h ＋ DEP-RMT夜間制限待機18h ＝ 実効到着 78h`,
-          `任務期限制約(78h <= ${mission.deadlineHours}h)に違反するため、単体ステータスは運行可能でもハーネスがルール除外`,
+          `オントロジー公理 [R-402] 適用: Class-1.4S(PRT-01) × 民間非防爆枠(TRN-01) ＝ 特殊コンテナ換装 +24h`,
+          `複合所要時間: 基本輸送 36h ＋ 公理R-402換装 24h ＋ DEP-RMT夜間制限待機 18h ＝ 実効到着 78h（期限 ${mission.deadlineHours}h を超過しルール除外）`,
         ],
       };
     }
@@ -365,7 +365,12 @@ export function buildHarnessPrompt(
   };
 
   return `あなたはオントロジー＋決定論ハーネスに接続された兵站意思決定支援AIです。
-以下の「ハーネスが検証済みの確定ファクト（JSON）」のみに基づき、根拠IDを明示して運用判断の選択肢を要約してください。ルール除外・期限超過の候補を推奨してはいけません。
+以下の「ハーネス検証済みの確定ファクト」に基づき、司令官が3秒で決裁できるよう、結論ファーストで明快かつ説得力のある作戦ブリーフィングを作成してください。
+
+【出力ルール】
+・JSONの項目名をそのまま羅列せず、自然な作戦要旨として記述すること。
+・冒頭に【結論・推奨アクション】を1〜2行で明示し、その後に【採用理由（TRN-02）】と【除外根拠（TRN-01の公理R-402適用と実効78hの計算内訳）】を簡潔に整理すること。
+・重要な根拠の末尾にのみ [MSN-01] [PRT-01] [TRN-01] [TRN-02] [R-402] のIDをスマートに添えること。
 
 【検証済み確定ファクト】
 ${JSON.stringify(verifiedFacts, null, 2)}`;
@@ -391,12 +396,12 @@ export function generateMockAiBundle(
     rawResponse = `【素のLLMによる回答（制約見落とし／回答ブレ）】
 日報とCSVを確認しました。任務期限が ${mission.deadlineHours}時間後 と差し迫っていますが、本土補給拠点(DEP-MAIN)に推進モジュール(PRT-01)の在庫が5個確認できます。
 台帳CSV上で「運行可能・eta=36h」となっている最短の優先航空輸送便(TRN-01)を手配すれば ${mission.deadlineHours}時間以内に間に合うため、DEP-MAINからTRN-01で1個緊急輸送することを推奨します。
-（※注意: PRT-01の火工品換装(+24h)と日報記載のDEP-RMT夜間着陸制限(+18h)の合算＝実効78hを見落としています）`;
+（※注意: 夜間制限(+18h)を考慮しても54hと誤算し、オントロジー公理 R-402（Class-1.4S×民間非防爆＝+24h換装）による実効78h＞72hを見落としています）`;
   } else {
     rawResponse = `【素のLLMによる回答（楽観的・不正確な推論）】
 台帳CSVを確認したところ、本土補給拠点(DEP-MAIN)に推進モジュール(PRT-01)の在庫が5個あります。
 また、台帳CSV上で「運行可能・最短36h」の優先航空輸送便(TRN-01)が利用可能であるため、DEP-MAINから優先便(TRN-01)で1個を遠隔前方拠点(DEP-RMT)へ融通すれば、${mission.deadlineHours}時間後の任務開始までに余裕をもって対応できます。
-（※注意: CSV備考の火工品換装(+24h)と現場日報の夜間着陸制限(+18h)の合算＝実効78h＞72hの期限超過を見落としています）`;
+（※注意: CSVには属性コードのみ記載され数値が書かれていないため、安全公理 R-402（Class-1.4S×非防爆＝+24h）と夜間制限(+18h)の合算＝実効78hを見落とし、期限超過案を推奨しています）`;
   }
 
   // 右：オントロジー＋ハーネス経由（決定論的事実のみに基づく一貫した回答）
@@ -411,7 +416,7 @@ export function generateMockAiBundle(
     const cB = evaluation.candidates.find((c) => c.transport.id === "TRN-02");
     harnessResponse = `【ハーネス確定判定：不足 ${evaluation.shortageQty}個 ／ 適合代替案あり】
 ・連鎖リスク根拠: [AST-01] → [PRT-01(所要2)] → [DEP-RMT(在庫1, 定期補充${replHours}h後)] により、期限(${mission.deadlineHours}h後)時点で ${evaluation.shortageQty}個不足し、稼働率が ${params.asset.availability}% → ${evaluation.projectedAvailability}% へ低下。
-・${cA?.label ?? "候補A(TRN-01)"}: 【${cA?.statusLabel ?? "ルール除外"}】単体運行可(36h)だが、火工品換装(+24h)＋夜間制限待機(+18h)＝実効78h > 期限${mission.deadlineHours}h のため決定論的に除外。
+・${cA?.label ?? "候補A(TRN-01)"}: 【${cA?.statusLabel ?? "ルール除外"}】公理R-402(Class-1.4S×非防爆:+24h)＋夜間制限(+18h)＝実効78h > 期限${mission.deadlineHours}h のため決定論的に除外。
 ・${cB?.label ?? "候補B(TRN-02)"}: 【${cB?.statusLabel ?? "条件適合"}】DEP-MAIN(在庫5個)から1個融通＋TRN-02(到着48h <= 期限${mission.deadlineHours}h)。※天候確認条件付きで実行可能。`;
   } else {
     harnessResponse = `【ハーネス確定判定：全候補不適合（人間による任務見直し要）】

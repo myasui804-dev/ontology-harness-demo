@@ -257,7 +257,7 @@ export function Phase2ComparisonView() {
           </div>
 
           <div className="mt-3 rounded-lg border border-rose-500/30 bg-rose-950/30 px-3 py-2 text-[11px] text-rose-200">
-            <strong>問題点：</strong><code>TRN-01</code> の「運行可能・36h」という表面属性に引きずられ、別文書に分散した付帯時間（火工品換装<code>+24h</code>＋夜間制限<code>+18h</code>＝<code>78h &gt; {mission.deadlineHours}h</code>）の合算検証を取り落とし、期限に間に合わない案を推奨します。
+            <strong>問題点：</strong>CSV上の属性コード（<code>Class-1.4S</code> × <code>民間非防爆枠</code>）に紐づく業務公理 <code>R-402（+24h）</code> をテキスト検索だけでは導出できず、<code>TRN-01</code> の実効所要時間（<code>36h+24h+18h=78h</code>）を誤算して期限超過案を推奨します。
           </div>
 
           <details className="mt-3 rounded-lg border border-slate-800 bg-slate-900/60 p-2.5 text-xs">

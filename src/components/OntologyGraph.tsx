@@ -309,7 +309,7 @@ function OntologyGraphInner({
           title: trn01.name,
           metrics: [
             `所要時間: ${trn01.durationHours}時間`,
-            `制約: 付帯+42h(実効78h)`,
+            `公理R-402+夜間制限(実効78h)`,
           ],
           badge: "ルール除外（利用不可）",
           tone: "muted",

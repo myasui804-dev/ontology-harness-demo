@@ -94,7 +94,7 @@ export function SystemArchitectureModal({
             <svg
               ref={svgRef}
               xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 1160 680"
+              viewBox="0 0 1160 645"
               className="h-auto w-full select-none"
               style={{
                 fontFamily:
@@ -140,7 +140,7 @@ export function SystemArchitectureModal({
               </defs>
 
               {/* White Canvas Background */}
-              <rect width="1160" height="680" fill="#ffffff" />
+              <rect width="1160" height="645" fill="#ffffff" />
 
               {/* Title */}
               <text x="24" y="34" fontSize="21" fontWeight="bold" fill="#0f172a">
@@ -148,17 +148,7 @@ export function SystemArchitectureModal({
               </text>
 
               {/* Top Banner Badges: AIの課題 & 素のLLMのリスク */}
-              <g filter="url(#card-shadow)">
-                <rect x="28" y="50" width="215" height="36" fill="#0284c7" />
-                <text x="135" y="74" fontSize="16" fontWeight="bold" textAnchor="middle" fill="#ffffff">
-                  AIの課題
-                </text>
-
-                <rect x="253" y="50" width="215" height="36" fill="#9a3412" />
-                <text x="360" y="74" fontSize="16" fontWeight="bold" textAnchor="middle" fill="#ffffff">
-                  素のLLMのリスク
-                </text>
-              </g>
+              
 
               {/* ============================================================
                   1. AI AGENT LARGE OVAL & INNER LLM OVAL (TOP)
@@ -285,9 +275,8 @@ export function SystemArchitectureModal({
               <text x="535" y="295" fontSize="18" fontWeight="bold" textAnchor="middle" fill="#0f172a">
                 ハーネス
               </text>
-              <text x="735" y="293" fontSize="10.5" fontFamily="monospace" fontWeight="bold" textAnchor="middle" fill="#1e3a8a">
-                src/lib/ontology.ts | useDemoStore.ts
-              </text>
+              <text x="780" y="286" fontSize="10.5" fontFamily="monospace" fontWeight="bold" textAnchor="middle" fill="#1e3a8a">src/lib/ontology.ts |</text>
+              <text x="780" y="300" fontSize="10.5" fontFamily="monospace" fontWeight="bold" textAnchor="middle" fill="#1e3a8a">useDemoStore.ts</text>
 
               {/* ============================================================
                   3. LEFT EXTERNAL DATA SOURCES & AI-FDE
@@ -438,12 +427,7 @@ export function SystemArchitectureModal({
                   6. RIGHT SIDE: LOGIC BADGE, HUMAN APPROVAL & EXECUTION OUTPUTS
                  ============================================================ */}
               {/* Blue Badge: 決定論的ロジック */}
-              <g filter="url(#card-shadow)">
-                <rect x="886" y="318" width="236" height="38" fill="#0284c7" />
-                <text x="1004" y="343" fontSize="16.5" fontWeight="bold" textAnchor="middle" fill="#ffffff">
-                  決定論的ロジック
-                </text>
-              </g>
+              
 
               {/* Green Box: 人による判断（承認） */}
               <g filter="url(#card-shadow)">
@@ -488,17 +472,7 @@ export function SystemArchitectureModal({
                 OntologyGraph.tsx | Phase1RiskView.tsx
               </text>
 
-              <g filter="url(#card-shadow)">
-                <rect x="192" y="612" width="215" height="38" fill="#0284c7" />
-                <text x="299" y="637" fontSize="16" fontWeight="bold" textAnchor="middle" fill="#ffffff">
-                  関連の可視化
-                </text>
-
-                <rect x="419" y="612" width="225" height="38" fill="#9a3412" />
-                <text x="531" y="637" fontSize="16" fontWeight="bold" textAnchor="middle" fill="#ffffff">
-                  根拠検証と承認実行
-                </text>
-              </g>
+              
 
               {/* ============================================================
                   8. CONNECTING ARROWS (MATCHING SLIDE FLOWS)

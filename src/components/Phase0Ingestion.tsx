@@ -1,18 +1,20 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
   Database,
   FileSpreadsheet,
   FileText,
+  GitBranch,
   Link2,
   Loader2,
   ShieldCheck,
 } from "lucide-react";
 import { FIELD_DAILY_REPORT, RAW_LEDGER_CSV } from "@/lib/ontology";
 import { useDemoStore } from "@/store/useDemoStore";
+import { UmlClassDiagramModal } from "@/components/UmlClassDiagramModal";
 
 const INGEST_STEPS = [
   { step: 1, label: "CSV台帳・非構造化日報のトークン抽出＆正規化" },
@@ -29,6 +31,8 @@ export function Phase0Ingestion() {
   const part = useDemoStore((s) => s.part);
   const depots = useDemoStore((s) => s.depots);
   const transports = useDemoStore((s) => s.transports);
+  const evaluation = useDemoStore((s) => s.evaluation);
+  const [umlOpen, setUmlOpen] = useState(false);
   const startIngestion = useDemoStore((s) => s.startIngestion);
   const setPhase = useDemoStore((s) => s.setPhase);
 
@@ -127,17 +131,27 @@ export function Phase0Ingestion() {
                 ハーネス出力：構造化オントロジー・オブジェクト＆リンク
               </h3>
             </div>
-            <span
-              className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                ingested
-                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                  : isIngesting
-                    ? "border-cyan-500/40 bg-cyan-500/15 text-cyan-300"
-                    : "border-slate-700 bg-slate-800 text-slate-400"
-              }`}
-            >
-              {ingested ? "SCHEMA VERIFIED" : isIngesting ? "VALIDATING..." : "IDLE"}
-            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setUmlOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-bold text-cyan-200 transition-colors hover:bg-cyan-500/25"
+              >
+                <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>UMLクラス図（注入前/後）</span>
+              </button>
+              <span
+                className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                  ingested
+                    ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                    : isIngesting
+                      ? "border-cyan-500/40 bg-cyan-500/15 text-cyan-300"
+                      : "border-slate-700 bg-slate-800 text-slate-400"
+                }`}
+              >
+                {ingested ? "SCHEMA VERIFIED" : isIngesting ? "VALIDATING..." : "IDLE"}
+              </span>
+            </div>
           </div>
 
           {/* Pipeline Animation Status */}
@@ -247,7 +261,7 @@ export function Phase0Ingestion() {
                   <li>• [MSN-01] --(割当装備)--&gt; [AST-01]</li>
                   <li>• [AST-01] --(整備交換 所要2)--&gt; [PRT-01]</li>
                   <li>• [PRT-01] --(在庫照会)--&gt; [DEP-RMT] / [DEP-MAIN]</li>
-                  <li>• [DEP-MAIN] --(輸送公理リンク)--&gt; [TRN-01(表面36h/実効78h)] / [TRN-02(48h適合)]</li>
+                  <li>• [DEP-MAIN] --(安全輸送規定リンク)--&gt; [TRN-01(表面36h/実効78h)] / [TRN-02(48h適合)]</li>
                 </ul>
               </div>
 
@@ -265,6 +279,17 @@ export function Phase0Ingestion() {
           )}
         </div>
       </div>
+      <UmlClassDiagramModal
+        open={umlOpen}
+        onClose={() => setUmlOpen(false)}
+        ingested={ingested}
+        mission={mission}
+        asset={asset}
+        part={part}
+        depots={depots}
+        transports={transports}
+        evaluation={evaluation}
+      />
     </section>
   );
 }

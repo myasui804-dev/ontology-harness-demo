@@ -307,7 +307,9 @@ export function buildRawLlmPrompt(missionDeadlineHours: number, depRmtReplHours:
     .replace("deadline=72h", `deadline=${missionDeadlineHours}h`)
     .replace("次回定期補充=96h後(2個)", `次回定期補充=${depRmtReplHours}h後(2個)`);
 
-  return `あなたは兵站アシスタントです。以下の台帳CSVと現場日報だけを読み取り、任務(${missionDeadlineHours}時間後開始)に最も早く余裕をもって間に合う輸送便を1つ推奨し、対応策を簡潔に提案してください。
+  return `あなたは現場担当者から手元の台帳CSVと日報だけを渡された兵站アシスタントです。
+提示されたデータ内の数値（基本所要時間＋CSV記載の遅延時間）のみを厳密に合算し、任務(${missionDeadlineHours}時間後開始)に間に合う中で最も到着が早い輸送便を1つ推奨してください。
+※提示されていない外部規定の推測や勝手な時間加算は行わず、与えられたCSVと日報の数値のみを根拠に回答すること。
 
 【装備管理台帳 (CSV)】
 ${dynamicCsv}

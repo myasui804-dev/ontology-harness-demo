@@ -1,11 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   AlertOctagon,
   ArrowRight,
   Bot,
+  Check,
   CheckCircle2,
+  Copy,
   ChevronDown,
   Clock,
   Loader2,
@@ -33,6 +35,24 @@ export function Phase2ComparisonView() {
   const setMissionDeadline = useDemoStore((s) => s.setMissionDeadline);
   const refreshAiComparison = useDemoStore((s) => s.refreshAiComparison);
   const setPhase = useDemoStore((s) => s.setPhase);
+  const [copiedSide, setCopiedSide] = useState<"raw" | "harness" | null>(null);
+
+  const handleCopyPrompt = async (side: "raw" | "harness", text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    setCopiedSide(side);
+    setTimeout(() => {
+      setCopiedSide((prev) => (prev === side ? null : prev));
+    }, 2000);
+  };
 
   const depRmt = depots.find((d) => d.id === "DEP-RMT") ?? depots[0];
   const replHours = depRmt.nextReplenishmentHours ?? 96;
@@ -279,9 +299,36 @@ export function Phase2ComparisonView() {
           </div>
 
           <details className="mt-3 rounded-lg border border-slate-800 bg-slate-900/60 p-2.5 text-xs">
-            <summary className="flex cursor-pointer items-center justify-between font-semibold text-slate-300">
+            <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 font-semibold text-slate-300">
               <span>裏側の入力プロンプトの中身を表示（生CSV＋日報）</span>
-              <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    void handleCopyPrompt("raw", rawPrompt);
+                  }}
+                  className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-bold transition-colors ${
+                    copiedSide === "raw"
+                      ? "border-emerald-400/70 bg-emerald-500/20 text-emerald-200"
+                      : "border-slate-600 bg-slate-800 text-slate-200 hover:border-cyan-400/60 hover:text-cyan-200"
+                  }`}
+                >
+                  {copiedSide === "raw" ? (
+                    <>
+                      <Check className="h-3 w-3" aria-hidden="true" />
+                      <span>コピー完了！</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" aria-hidden="true" />
+                      <span>プロンプトをコピー</span>
+                    </>
+                  )}
+                </button>
+                <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              </div>
             </summary>
             <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap rounded bg-[#05080f] p-2.5 font-mono text-[10.5px] text-slate-400">
               {rawPrompt}
@@ -352,9 +399,36 @@ export function Phase2ComparisonView() {
           </div>
 
           <details className="mt-3 rounded-lg border border-slate-800 bg-slate-900/60 p-2.5 text-xs">
-            <summary className="flex cursor-pointer items-center justify-between font-semibold text-slate-300">
+            <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 font-semibold text-slate-300">
               <span>裏側の入力プロンプトの中身を表示（検証済み確定ファクトJSON）</span>
-              <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    void handleCopyPrompt("harness", harnessPrompt);
+                  }}
+                  className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-bold transition-colors ${
+                    copiedSide === "harness"
+                      ? "border-emerald-400/70 bg-emerald-500/20 text-emerald-200"
+                      : "border-slate-600 bg-slate-800 text-slate-200 hover:border-cyan-400/60 hover:text-cyan-200"
+                  }`}
+                >
+                  {copiedSide === "harness" ? (
+                    <>
+                      <Check className="h-3 w-3" aria-hidden="true" />
+                      <span>コピー完了！</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" aria-hidden="true" />
+                      <span>プロンプトをコピー</span>
+                    </>
+                  )}
+                </button>
+                <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              </div>
             </summary>
             <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap rounded bg-[#05080f] p-2.5 font-mono text-[10.5px] text-cyan-200/80">
               {harnessPrompt}

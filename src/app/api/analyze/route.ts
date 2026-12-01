@@ -18,7 +18,7 @@ async function callGemini(prompt: string, apiKey: string): Promise<string> {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
         temperature: 0.2,
-        maxOutputTokens: 700,
+        maxOutputTokens: 4096,
       },
     }),
   });

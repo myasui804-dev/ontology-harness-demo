@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Download, Layers, X } from "lucide-react";
 
 interface SystemArchitectureModalProps {
@@ -13,8 +14,13 @@ export function SystemArchitectureModal({
   onClose,
 }: SystemArchitectureModalProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const [mounted, setMounted] = useState(false);
 
-  if (!open) return null;
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!open || !mounted) return null;
 
   const handleDownloadSvg = () => {
     if (!svgRef.current) return;
@@ -31,9 +37,12 @@ export function SystemArchitectureModal({
     URL.revokeObjectURL(url);
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-sm sm:p-6"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="arch-modal-title"
@@ -589,6 +598,7 @@ export function SystemArchitectureModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

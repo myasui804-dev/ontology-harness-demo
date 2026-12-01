@@ -19,7 +19,7 @@ import { UmlClassDiagramModal } from "@/components/UmlClassDiagramModal";
 
 const SAFETY_REGULATION_DOC = `[安全輸送規定・危険物取扱規則 REV-2026.04]
 ・対象品目: PRT-01（高出力推進モジュール / 火工品・危険物等級 Class-1.4S）
-・民間混載輸送（TRN-01等）適用時: 専用防爆コンテナへの換装および税関・保安検査のため、基本輸送時間に対し一律 +24時間 の追加所要時間が発生する。
+・民間混載輸送（TRN-01等）適用時: 専用防爆コンテナへの換装および税関・保安検査のため、基本輸送時間に対し一律 +28時間 の追加所要時間が発生する。
 ・軍用専用輸送（TRN-02等）適用時: 軍規格コンテナ直載が可能なため、換装追加時間は +0時間。
 
 [遠隔前方拠点 DEP-RMT 飛行場運用規則]
@@ -126,7 +126,7 @@ export function Phase0Ingestion() {
               </span>
             </div>
             <p className="mb-2 text-[11px] text-slate-400">
-              危険物等級（Class-1.4S）の専用コンテナ換装（+24h）と遠隔拠点の夜間着陸制限（+18h）を定めた規定文書です。
+              危険物等級（Class-1.4S）の専用コンテナ換装（+28h）と遠隔拠点の夜間着陸制限（+18h）を定めた規定文書です。
             </p>
             <pre className="max-h-44 overflow-auto whitespace-pre-wrap rounded-lg border border-slate-800 bg-[#050911] p-3 font-mono text-[11px] leading-relaxed text-slate-200">
               {SAFETY_REGULATION_DOC}
@@ -290,7 +290,7 @@ export function Phase0Ingestion() {
                   <li>• [MSN-01] --(割当装備)--&gt; [AST-01]</li>
                   <li>• [AST-01] --(整備交換 所要2)--&gt; [PRT-01]</li>
                   <li>• [PRT-01] --(在庫照会)--&gt; [DEP-RMT] / [DEP-MAIN]</li>
-                  <li>• [DEP-MAIN] --(安全輸送規定リンク)--&gt; [TRN-01(表面36h/実効78h)] / [TRN-02(48h適合)]</li>
+                  <li>• [DEP-MAIN] --(安全輸送規定リンク)--&gt; [TRN-01(表面36h/実効74h)] / [TRN-02(48h適合)]</li>
                 </ul>
               </div>
 

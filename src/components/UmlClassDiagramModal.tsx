@@ -138,7 +138,7 @@ export function UmlClassDiagramModal({
               <CheckCircle2 className="h-4 w-4 shrink-0 text-sky-700" strokeWidth={2.5} />
               <span>
                 <strong>【データ注入後】</strong>{" "}
-                CSV台帳と現場日報の値が各クラスの属性にバインドされ、安全輸送規定（+24h）と夜間制限（+18h）のメソッド計算が実行された状態です。
+                CSV台帳と現場日報の値が各クラスの属性にバインドされ、安全輸送規定（+28h）と夜間制限（+18h）のメソッド計算が実行された状態です。
               </span>
             </div>
           ) : (
@@ -316,7 +316,7 @@ export function UmlClassDiagramModal({
               />
               <rect x="885" y="312" width="195" height="22" rx="4" fill="#fffbeb" stroke="#d97706" strokeWidth="1.5" />
               <text x="982" y="327" fontSize="10.5" fontWeight="bold" textAnchor="middle" fill="#92400e">
-                &lt;&lt;use&gt;&gt; 安全輸送規定(+24h)参照
+                &lt;&lt;use&gt;&gt; 安全輸送規定(+28h)参照
               </text>
 
               {/* ============================================================
@@ -454,10 +454,10 @@ export function UmlClassDiagramModal({
                 <line x1="0" y1="158" x2="290" y2="158" stroke="#475569" strokeWidth="2" />
                 <rect x="1.5" y="159" width="287" height="54.5" rx="6" fill="#ecfdf5" />
                 <text x="12" y="182" fontSize="11" fontWeight="bold" fill="#065f46">
-                  + requiresContainer(trn): +24h/0h
+                  + requiresContainer(trn): +28h/0h
                 </text>
                 <text x="12" y="200" fontSize="10" fill="#047857">
-                  安全輸送規定: 民間混載時は換装+24h
+                  安全輸送規定: 民間混載時は換装+28h
                 </text>
               </g>
 
@@ -606,13 +606,13 @@ export function UmlClassDiagramModal({
                 <strong>単なるグラフDBとの違い：</strong>{" "}
                 グラフDBはノードと線の「つながり」を保持するだけですが、オントロジーでは各クラスに
                 <strong>
-                  業務ルール（安全輸送規定によるコンテナ換装+24hや夜間着陸制限+18hの計算メソッド）
+                  業務ルール（安全輸送規定によるコンテナ換装+28hや夜間着陸制限+18hの計算メソッド）
                 </strong>
                 が組み込まれています。そのため「データ注入後」に切り替えた瞬間に、単体では運行可能に見える{" "}
                 <code className="rounded border border-rose-300 bg-rose-100 px-1 font-extrabold text-rose-900">
                   TRN-01
                 </code>{" "}
-                が実効78hとして自動除外されます。
+                が実効74hとして自動除外されます。
               </p>
             </div>
           </div>

@@ -10,7 +10,7 @@ async function callGemini(prompt: string, apiKey: string): Promise<string> {
     "https://generativelanguage.googleapis.com/v1beta/models/gemma-4-31b-it:generateContent";
 
   
-  const models = ["gemma-4-31b-it", "gemma-4-26b-a4b-it", "gemini-3.8-flash", "gemini-flash-latest"];
+  const models = ["gemini-3.5-flash-lite", "gemma-4-31b-it", "gemma-4-26b-a4b-it", "gemini-3.8-flash", "gemini-flash-latest"];
   let response: Response | null = null;
   for (const m of models) {
     response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${apiKey}`, {

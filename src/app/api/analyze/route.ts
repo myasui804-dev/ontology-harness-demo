@@ -7,7 +7,7 @@ interface AnalyzeRequestBody {
 
 async function callGemini(prompt: string, apiKey: string): Promise<string> {
   const endpoint =
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent";
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent";
 
   const response = await fetch(`${endpoint}?key=${encodeURIComponent(apiKey)}`, {
     method: "POST",
@@ -19,6 +19,7 @@ async function callGemini(prompt: string, apiKey: string): Promise<string> {
       generationConfig: {
         temperature: 0.2,
         maxOutputTokens: 8192,
+        thinkingConfig: { thinkingBudget: 0 },
       },
     }),
   });

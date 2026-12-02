@@ -5,16 +5,21 @@ import {
   AlertTriangle,
   CheckCircle2,
   ClipboardCheck,
+  FileSpreadsheet,
   GitFork,
   Lock,
   ShieldCheck,
 } from "lucide-react";
 import { OntologyGraph } from "@/components/OntologyGraph";
+import { downloadWorkOrderExcel } from "@/lib/exportWorkOrderExcel";
 import { useDemoStore } from "@/store/useDemoStore";
 
 export function Phase3VerificationView() {
   const mission = useDemoStore((s) => s.mission);
   const asset = useDemoStore((s) => s.asset);
+  const part = useDemoStore((s) => s.part);
+  const depots = useDemoStore((s) => s.depots);
+  const auditLogs = useDemoStore((s) => s.auditLogs);
   const tasks = useDemoStore((s) => s.tasks);
   const evaluation = useDemoStore((s) => s.evaluation);
   const lineageHighlighted = useDemoStore((s) => s.lineageHighlighted);
@@ -28,6 +33,32 @@ export function Phase3VerificationView() {
   const setDepRmtReplenishment = useDemoStore((s) => s.setDepRmtReplenishment);
 
   const candidate = evaluation.recommendedCandidate;
+
+  const handleApproveAndDownload = async () => {
+    approveAndExecuteAction();
+    const stateAfter = useDemoStore.getState();
+    await downloadWorkOrderExcel({
+      mission: stateAfter.mission,
+      asset: stateAfter.asset,
+      part: stateAfter.part,
+      depots: stateAfter.depots,
+      evaluation: stateAfter.evaluation,
+      task: stateAfter.tasks[0],
+      latestAudit: stateAfter.auditLogs[0],
+    });
+  };
+
+  const handleRedownloadExcel = async () => {
+    await downloadWorkOrderExcel({
+      mission,
+      asset,
+      part,
+      depots,
+      evaluation,
+      task: tasks[0],
+      latestAudit: auditLogs[0],
+    });
+  };
 
   return (
     <section aria-labelledby="phase3-heading" className="space-y-4">
@@ -94,7 +125,7 @@ export function Phase3VerificationView() {
 
                 <button
                   type="button"
-                  onClick={approveAndExecuteAction}
+                  onClick={() => void handleApproveAndDownload()}
                   disabled={actionExecuted}
                   className={`flex w-full items-center justify-center gap-2 rounded-lg border px-3.5 py-2.5 text-xs font-bold transition-all ${
                     actionExecuted
@@ -213,6 +244,14 @@ export function Phase3VerificationView() {
                     <div className="mt-1 font-mono text-[11px] text-slate-300">
                       {task.fromDepotId} → {task.toDepotId} / {task.transportId} / {task.partId} × {task.qty}
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleRedownloadExcel()}
+                      className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-emerald-400/50 bg-emerald-500/15 px-3 py-1.5 text-[11px] font-bold text-emerald-100 transition-colors hover:bg-emerald-500/25"
+                    >
+                      <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>指示書Excel（.xlsx）を再度開く</span>
+                    </button>
                   </div>
                 ))}
               </div>

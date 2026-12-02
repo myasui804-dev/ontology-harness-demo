@@ -36,7 +36,7 @@ interface ValidationItem {
 }
 export const ApiMonitorPanel: React.FC<{ upstreamResult: DeterministicResult }> = ({ upstreamResult }) => {
   const envKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY || "";
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<"SIM" | "LIVE">(envKey ? "LIVE" : "SIM");
   const [apiKey, setApiKey] = useState(envKey);
   const [loading, setLoading] = useState(false);
@@ -117,7 +117,7 @@ export const ApiMonitorPanel: React.FC<{ upstreamResult: DeterministicResult }> 
       <div className="flex flex-wrap items-center justify-between px-4 py-3 bg-slate-800 border-b border-slate-700 gap-3">
         <div className="flex items-center gap-3">
           <span className="px-2 py-0.5 text-xs font-bold bg-indigo-600 text-white rounded">HARNESS API MONITOR</span>
-          <h3 className="text-sm font-semibold">外部LLM API通信モニター ＆ 決定論バリデーション検証ログ</h3>
+          <h3 className="text-sm font-semibold">外部LLM API通信モニター ＆ 決定論バリデーション検証ログ</h3><span className={`px-2 py-0.5 text-[10px] font-bold rounded ${ok ? "bg-emerald-900 text-emerald-300" : "bg-rose-900 text-rose-300"}`}>{ok ? "ALL PASS" : "MISMATCH"}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {mode === "SIM" && (

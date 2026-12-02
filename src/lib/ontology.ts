@@ -313,6 +313,7 @@ export function buildRawLlmPrompt(missionDeadlineHours: number, depRmtReplHours:
 【出力形式】
 ・### や ** などのMarkdown記号は使わないこと。
 ・冒頭に【結論・推奨アクション】を1〜2行で明示し、その後に【採用理由】と【比較検討した他便】を簡潔に整理すること。
+・各便の「基本輸送時間＋待機時間＝合計到着時間」の計算内訳を明記し、最も早く到着する便を選定すること。
 
 【装備管理台帳 (CSV)】
 ${dynamicCsv}

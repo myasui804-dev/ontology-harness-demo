@@ -9,6 +9,8 @@ export default function HomePage() {
         <ApiMonitorPanel
           upstreamResult={{
             missionId: "MSN-01",
+            fromDepotId: "DEP-MAIN",
+            toDepotId: "DEP-RMT",
             targetPartId: "PRT-01",
             quantity: 1,
             selectedTransportId: "TRN-02",

@@ -18,7 +18,7 @@ export function ArchitectureFlowPanel() {
   const setPhase = useDemoStore((s) => s.setPhase);
   const actionExecuted = useDemoStore((s) => s.actionExecuted);
   const [selected, setSelected] = useState<NodeKey>("ontology");
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
 
   const isActive = (k: NodeKey) => {
     if (k === "sources") return phase === 0;

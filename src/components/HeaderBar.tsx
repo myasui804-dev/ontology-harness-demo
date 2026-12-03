@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { PhaseId } from "@/lib/ontology";
 import { useDemoStore } from "@/store/useDemoStore";
+import { MiniArchitectureFlow } from "@/components/MiniArchitectureFlow";
 import { SystemArchitectureModal } from "@/components/SystemArchitectureModal";
 
 const PHASES: Array<{
@@ -161,48 +162,54 @@ export function HeaderBar() {
           </div>
         </div>
 
-        {/* Bottom Row: Phase Tabs */}
-        <nav aria-label="デモフェーズ切替" className="-mb-px overflow-x-auto">
-          <div
-            role="tablist"
-            aria-label="オペレーションフェーズ"
-            className="flex min-w-max items-center gap-1"
-          >
-            {PHASES.map((item) => {
-              const Icon = item.icon;
-              const isSelected = phase === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  id={`phase-tab-${item.id}`}
-                  aria-selected={isSelected}
-                  onClick={() => setPhase(item.id)}
-                  className={`relative inline-flex shrink-0 items-center gap-2 px-4 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
-                    isSelected
-                      ? "text-cyan-300"
-                      : "text-slate-400 hover:text-slate-200"
-                  }`}
-                >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{item.label}</span>
-                  {item.id === 0 && ingested && (
-                    <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300 border border-emerald-500/30">
-                      注入済
-                    </span>
-                  )}
-                  {isSelected && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[3px] rounded-t bg-cyan-400"
-                    />
-                  )}
-                </button>
-              );
-            })}
+        {/* Bottom Row: Phase Tabs + Always-visible Mini Architecture Flow */}
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <nav aria-label="デモフェーズ切替" className="-mb-px min-w-0 flex-1 overflow-x-auto">
+            <div
+              role="tablist"
+              aria-label="オペレーションフェーズ"
+              className="flex min-w-max items-center gap-1"
+            >
+              {PHASES.map((item) => {
+                const Icon = item.icon;
+                const isSelected = phase === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    id={`phase-tab-${item.id}`}
+                    aria-selected={isSelected}
+                    onClick={() => setPhase(item.id)}
+                    className={`relative inline-flex shrink-0 items-center gap-2 px-3.5 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
+                      isSelected
+                        ? "text-cyan-300"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{item.label}</span>
+                    {item.id === 0 && ingested && (
+                      <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300 border border-emerald-500/30">
+                        注入済
+                      </span>
+                    )}
+                    {isSelected && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-[3px] rounded-t bg-cyan-400"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+
+          <div className="shrink-0 pb-2">
+            <MiniArchitectureFlow />
           </div>
-        </nav>
+        </div>
       </div>
       <SystemArchitectureModal open={archOpen} onClose={() => setArchOpen(false)} />
     </header>

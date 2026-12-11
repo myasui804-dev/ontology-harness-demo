@@ -243,10 +243,20 @@ export function Act1OntologyLab({
               </div>
             </div>
 
-            <div className="space-y-1">
-              <div className="text-xs font-bold text-slate-300">
-                5. DEP-RMT 定期補充到着
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs font-bold">
+                <span className="text-slate-300">5. DEP-RMT 定期補充到着</span>
+                <span className="font-mono text-cyan-300">{replenishmentHours}h後</span>
               </div>
+              <input
+                type="range"
+                min={24}
+                max={120}
+                step={12}
+                value={replenishmentHours}
+                onChange={(e) => setReplenishmentHours(Number(e.target.value))}
+                className="w-full accent-cyan-400"
+              />
               <div className="flex gap-2">
                 {[96, 48].map((h) => (
                   <button

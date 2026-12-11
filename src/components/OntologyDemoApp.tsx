@@ -514,7 +514,10 @@ export function OntologyDemoApp() {
       {/* メインコンテンツ */}
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6">
         {activeStep === "act0_intro" && (
-          <Act0IntroSection onNext={() => navigateStep("premise")} />
+          <Act0IntroSection
+            onNext={() => navigateStep("premise")}
+            onOpenPremise={() => setPremiseModalOpen(true)}
+          />
         )}
         {activeStep === "premise" && (
           <PremiseSlideView

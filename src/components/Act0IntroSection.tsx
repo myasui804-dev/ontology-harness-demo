@@ -7,6 +7,7 @@ import {
   Bot,
   CheckCircle2,
   Clock,
+  LayoutGrid,
   Play,
   RotateCcw,
   ShieldAlert,
@@ -21,9 +22,13 @@ import {
 
 interface Act0IntroSectionProps {
   onNext: () => void;
+  onOpenPremise: () => void;
 }
 
-export function Act0IntroSection({ onNext }: Act0IntroSectionProps) {
+export function Act0IntroSection({
+  onNext,
+  onOpenPremise,
+}: Act0IntroSectionProps) {
   const [ranWithout, setRanWithout] = useState(false);
   const [stepWith, setStepWith] = useState(0);
   const [commanderApproved, setCommanderApproved] = useState(false);
@@ -49,11 +54,26 @@ export function Act0IntroSection({ onNext }: Act0IntroSectionProps) {
           </p>
         </div>
 
-        <div className="flex items-start gap-3 rounded-xl border-2 border-amber-500/40 bg-amber-950/25 px-5 py-3.5 text-sm sm:text-base text-amber-100">
-          <Clock className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
-          <div>
-            <strong className="text-amber-300">発生状況：</strong>
-            {LOGISTICS_INTRO.situation}
+        <div className="rounded-xl border-2 border-amber-300 bg-amber-950/35 px-5 py-4 text-sm sm:text-base text-amber-50 shadow-[0_0_24px_rgba(252,211,77,0.2)] space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-amber-300/30">
+            <button
+              type="button"
+              onClick={onOpenPremise}
+              className="inline-flex items-center gap-2 rounded-xl border-2 border-amber-200 bg-amber-400 px-4 py-2 text-xs sm:text-sm font-extrabold text-slate-950 shadow-sm hover:bg-amber-300 cursor-pointer"
+            >
+              <LayoutGrid className="h-4 w-4" />
+              前提スライド（MSN-01の舞台・制約・データ）を見る
+            </button>
+            <span className="text-xs font-bold text-amber-200">
+              ※詳細を先に確認したい場合はこちら
+            </span>
+          </div>
+          <div className="flex items-start gap-3">
+            <Clock className="h-5 w-5 text-amber-300 shrink-0 mt-0.5" />
+            <div className="leading-relaxed">
+              <strong className="text-amber-300">発生状況：</strong>
+              {LOGISTICS_INTRO.situation}
+            </div>
           </div>
         </div>
 

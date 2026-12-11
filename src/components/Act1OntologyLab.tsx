@@ -455,6 +455,46 @@ export function Act1OntologyLab({
                 </text>
               </g>
             </svg>
+
+            {/* グラフ凡例 */}
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 space-y-2.5 text-[11px] leading-relaxed text-slate-300">
+              <div className="font-extrabold text-slate-200">グラフの凡例（見方）</div>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="inline-block h-3 w-3 rounded border-2 border-sky-400 bg-slate-900 shrink-0" />
+                  <span>任務基準（MSN-01）</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-block h-3 w-3 rounded border-2 border-amber-400 bg-slate-900 shrink-0" />
+                  <span>危険物部品（Class-1.4S）</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-block h-3 w-3 rounded border-2 border-emerald-400 bg-slate-900 shrink-0" />
+                  <span>基準充足 / 適合ルート</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-block h-3 w-3 rounded border-2 border-rose-400 bg-slate-900 shrink-0" />
+                  <span>リスク発生 / 期限超過除外</span>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1.5 border-t border-slate-800 pt-2">
+                <div className="flex items-center gap-2">
+                  <span className="inline-block w-5 border-t-2 border-sky-400 shrink-0" />
+                  <span>運用依存リンク</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-block w-5 border-t-2 border-emerald-400 shrink-0" />
+                  <span>適合輸送ルート</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-block w-5 border-t-2 border-dashed border-rose-400 shrink-0" />
+                  <span>遅延リスク / 制約ルール適用</span>
+                </div>
+                <div className="text-[10px] text-rose-200/90">
+                  <strong>R-402 (+28h)</strong>: 民間混載の防爆換装 ／ <strong>R-108 (+18h)</strong>: 夜間着陸制限
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* 右：リアルタイム判定結果 */}

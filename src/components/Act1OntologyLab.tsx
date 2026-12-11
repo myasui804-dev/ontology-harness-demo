@@ -535,7 +535,7 @@ export function Act1OntologyLab({
             className="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-800 px-4 py-2.5 text-sm font-bold text-slate-200 hover:bg-slate-700 cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />
-            前提スライドへ戻る
+            Act 0 へ戻る
           </button>
           <button
             type="button"

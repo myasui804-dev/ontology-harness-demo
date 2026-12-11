@@ -32,17 +32,11 @@ import {
 import { Act3SummarySection } from "@/components/Act3SummarySection";
 import { DataSourceModal } from "@/components/DataSourceModal";
 
-type StepId =
-  | "act0_intro"
-  | "premise"
-  | "act1_lab"
-  | "act2_sim"
-  | "act3_summary";
+type StepId = "act0_intro" | "act1_lab" | "act2_sim" | "act3_summary";
 type ConnectionState = "idle" | "connecting" | "connected" | "error";
 
 const NAV_STEPS: { id: StepId; short: string; label: string }[] = [
   { id: "act0_intro", short: "0", label: "Act 0：導入（30秒比較）" },
-  { id: "premise", short: "前", label: "前提スライド（MSN-01任務）" },
   { id: "act1_lab", short: "1", label: "Act 1：構造ラボ（グラフ操作）" },
   { id: "act2_sim", short: "2", label: "Act 2：3条件同時比較（メイン）" },
   { id: "act3_summary", short: "3", label: "Act 3：まとめ＆設計の型" },
@@ -237,19 +231,35 @@ export function OntologyDemoApp() {
           reportText?: string;
           latencyMs?: number;
           model?: string;
+          systemInstruction?: string;
+          sentPrompt?: string;
           error?: string;
         };
         if (!res.ok || !data.ok) {
           throw new Error(data.error ?? "AI実行に失敗しました。");
         }
+        const usedModel = data.model ?? activeModelName ?? "gemini";
         if (data.model) setActiveModelName(data.model);
         setConnectionState("connected");
+        const routeLabel =
+          condition === "ontology"
+            ? `① 決定論ハーネス事前計算 → ② Gemini API (${usedModel})`
+            : `アプリ → Gemini API (${usedModel}) へ直接送信`;
         setRunStates((prev) => ({
           ...prev,
           [condition]: {
             status: "done",
             reportText: data.reportText ?? "",
             latencyMs: data.latencyMs ?? null,
+            requestTrace:
+              data.sentPrompt !== undefined
+                ? {
+                    routeLabel,
+                    model: usedModel,
+                    systemInstruction: data.systemInstruction ?? "",
+                    sentPrompt: data.sentPrompt,
+                  }
+                : undefined,
           },
         }));
       } catch (err) {
@@ -267,7 +277,7 @@ export function OntologyDemoApp() {
         }));
       }
     },
-    [executionMode, simParams]
+    [activeModelName, executionMode, simParams]
   );
 
   const handleRunAll = useCallback(async () => {
@@ -329,6 +339,9 @@ export function OntologyDemoApp() {
           condition: ConditionId;
           reportText: string;
           latencyMs: number;
+          model?: string;
+          systemInstruction?: string;
+          sentPrompt?: string;
         }>;
         error?: string;
       };
@@ -342,10 +355,24 @@ export function OntologyDemoApp() {
       };
       for (const r of data.results) {
         if (conditions.includes(r.condition)) {
+          const usedModel = r.model ?? data.model ?? activeModelName ?? "gemini";
+          const routeLabel =
+            r.condition === "ontology"
+              ? `① 決定論ハーネス事前計算 → ② Gemini API (${usedModel})`
+              : `アプリ → Gemini API (${usedModel}) へ直接送信`;
           nextStates[r.condition] = {
             status: "done",
             reportText: r.reportText,
             latencyMs: r.latencyMs,
+            requestTrace:
+              r.sentPrompt !== undefined
+                ? {
+                    routeLabel,
+                    model: usedModel,
+                    systemInstruction: r.systemInstruction ?? "",
+                    sentPrompt: r.sentPrompt,
+                  }
+                : undefined,
           };
         }
       }
@@ -361,7 +388,7 @@ export function OntologyDemoApp() {
         ontology: { status: "error", reportText: "", latencyMs: null, errorMessage: msg },
       });
     }
-  }, [cancelInFlight, executionMode, simParams]);
+  }, [activeModelName, cancelInFlight, executionMode, simParams]);
 
   return (
     <div className="min-h-screen bg-[#060b14] text-slate-100 flex flex-col">
@@ -515,22 +542,13 @@ export function OntologyDemoApp() {
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6">
         {activeStep === "act0_intro" && (
           <Act0IntroSection
-            onNext={() => navigateStep("premise")}
-            onOpenPremise={() => setPremiseModalOpen(true)}
-          />
-        )}
-        {activeStep === "premise" && (
-          <PremiseSlideView
-            theme={slideTheme}
-            onToggleTheme={toggleSlideTheme}
-            onOpenSources={openSources}
-            onPrev={() => navigateStep("act0_intro")}
             onNext={() => navigateStep("act1_lab")}
+            onOpenPremise={() => setPremiseModalOpen(true)}
           />
         )}
         {activeStep === "act1_lab" && (
           <Act1OntologyLab
-            onPrev={() => navigateStep("premise")}
+            onPrev={() => navigateStep("act0_intro")}
             onNext={() => navigateStep("act2_sim")}
             onOpenSources={openSources}
           />

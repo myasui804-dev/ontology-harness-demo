@@ -12,7 +12,6 @@ import {
   RotateCcw,
   ShieldAlert,
   Sparkles,
-  UserCheck,
   XCircle,
 } from "lucide-react";
 import {
@@ -31,10 +30,8 @@ export function Act0IntroSection({
 }: Act0IntroSectionProps) {
   const [ranWithout, setRanWithout] = useState(false);
   const [stepWith, setStepWith] = useState(0);
-  const [commanderApproved, setCommanderApproved] = useState(false);
 
   const handleRunWithOntology = () => {
-    setCommanderApproved(false);
     setStepWith(LOGISTICS_INTRO.withOntology.steps.length);
   };
 
@@ -190,10 +187,7 @@ export function Act0IntroSection({
               {stepWith > 0 && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setStepWith(0);
-                    setCommanderApproved(false);
-                  }}
+                  onClick={() => setStepWith(0)}
                   aria-label="リセット"
                   className="rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-3 text-sm font-bold text-slate-200 hover:bg-slate-700 cursor-pointer"
                 >
@@ -229,21 +223,12 @@ export function Act0IntroSection({
                   ))}
                 </ol>
 
-                {!commanderApproved ? (
-                  <button
-                    type="button"
-                    onClick={() => setCommanderApproved(true)}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl border-2 border-amber-400/70 bg-amber-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 hover:bg-amber-400 cursor-pointer"
-                  >
-                    <UserCheck className="h-4 w-4" />
-                    司令官として承認し TRN-02 緊急空輸を発令する
-                  </button>
-                ) : (
-                  <div className="rounded-xl border border-emerald-500/50 bg-emerald-950/30 px-4 py-3 text-xs sm:text-sm font-bold text-emerald-200 flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    司令官承認完了：TRN-02（48h）で手配確定。{LOGISTICS_INTRO.withOntology.outcome}
-                  </div>
-                )}
+                <div className="rounded-xl border border-amber-400/60 bg-amber-950/35 px-4 py-3 text-xs sm:text-sm font-bold text-amber-100 flex items-start gap-2">
+                  <ShieldAlert className="h-4 w-4 text-amber-300 shrink-0 mt-0.5" />
+                  <span>
+                    ここで安全に停止：AIが勝手に緊急輸送を確定せず、検証済みのTRN-02（48h）起票案を司令官承認ゲートで一時停止しました。
+                  </span>
+                </div>
               </div>
             )}
           </div>
@@ -304,7 +289,7 @@ export function Act0IntroSection({
             onClick={onNext}
             className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-5 py-3 text-sm sm:text-base font-extrabold text-slate-950 hover:bg-cyan-400 cursor-pointer"
           >
-            次へ：前提スライド（MSN-01 任務の詳細）
+            次へ：Act 1 構造ラボ（グラフ操作）
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>

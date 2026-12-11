@@ -26,11 +26,19 @@ import {
   type SimParams,
 } from "@/data/ontologyScenario";
 
+export interface RequestTraceInfo {
+  routeLabel: string;
+  model: string | null;
+  systemInstruction: string;
+  sentPrompt: string;
+}
+
 export interface ConditionAiRunState {
   status: "idle" | "running" | "done" | "error";
   reportText: string;
   latencyMs: number | null;
   errorMessage?: string;
+  requestTrace?: RequestTraceInfo;
 }
 
 interface Act2ComparisonSimProps {
@@ -256,6 +264,30 @@ export function Act2ComparisonSim({
                   </p>
                 </div>
 
+                {/* 送信経路（どこに何を投げるか） */}
+                <div className="rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-2 text-[11px] leading-relaxed text-slate-300 space-y-1">
+                  <div className="font-bold text-slate-200">
+                    送信経路：
+                    <span className={meta.accentClass}>
+                      {state.requestTrace
+                        ? state.requestTrace.routeLabel
+                        : executionMode === "mock"
+                          ? "ローカルモック応答（外部AI送信なし）"
+                          : cond === "ontology"
+                            ? `① 決定論ハーネス事前計算 → ② Gemini API (${activeModelName ?? "gemini"})`
+                            : `アプリ → Gemini API (${activeModelName ?? "gemini"}) へ直接送信`}
+                    </span>
+                  </div>
+                  <div>
+                    投入データ：
+                    {cond === "none"
+                      ? "装備台帳CSVのみ（文字数: " + promptText.length + "文字）"
+                      : cond === "doc_only"
+                        ? "台帳CSV＋整備日報＋安全規定全文（文字数: " + promptText.length + "文字）"
+                        : "ハーネス検証済みの確定ファクトJSONのみ（文字数: " + promptText.length + "文字）"}
+                  </div>
+                </div>
+
                 {/* プロンプト確認折りたたみ */}
                 <div className="rounded-xl border border-slate-700/80 bg-[#050911]">
                   <button
@@ -265,7 +297,11 @@ export function Act2ComparisonSim({
                     }
                     className="w-full flex items-center justify-between px-3 py-2 text-xs font-bold text-slate-300 hover:text-white cursor-pointer"
                   >
-                    <span>渡すプロンプトを確認</span>
+                    <span>
+                      {state.requestTrace
+                        ? "実際にAPIへ送信したプロンプト全文"
+                        : "送信予定のプロンプトを確認"}
+                    </span>
                     {openPrompt[cond] ? (
                       <ChevronUp className="h-3.5 w-3.5" />
                     ) : (
@@ -273,9 +309,26 @@ export function Act2ComparisonSim({
                     )}
                   </button>
                   {openPrompt[cond] && (
-                    <pre className="max-h-52 overflow-y-auto border-t border-slate-800 p-3 font-mono text-[11px] leading-relaxed text-slate-300 whitespace-pre-wrap">
-                      {promptText}
-                    </pre>
+                    <div className="max-h-64 overflow-y-auto border-t border-slate-800 p-3 space-y-2">
+                      {state.requestTrace?.systemInstruction && (
+                        <div>
+                          <div className="text-[10px] font-bold text-cyan-300 mb-1">
+                            [System Instruction]
+                          </div>
+                          <pre className="font-mono text-[11px] leading-relaxed text-cyan-100/90 whitespace-pre-wrap">
+                            {state.requestTrace.systemInstruction}
+                          </pre>
+                        </div>
+                      )}
+                      <div>
+                        <div className="text-[10px] font-bold text-amber-300 mb-1">
+                          [User Prompt ({(state.requestTrace?.sentPrompt ?? promptText).length} 文字)]
+                        </div>
+                        <pre className="font-mono text-[11px] leading-relaxed text-slate-300 whitespace-pre-wrap">
+                          {state.requestTrace?.sentPrompt ?? promptText}
+                        </pre>
+                      </div>
+                    </div>
                   )}
                 </div>
 

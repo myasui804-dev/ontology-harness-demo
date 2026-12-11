@@ -135,6 +135,8 @@ export async function POST(request: NextRequest) {
         condition,
         reportText: result.text,
         latencyMs: Date.now() - start,
+        systemInstruction,
+        sentPrompt: prompt,
       });
     } catch (err) {
       return NextResponse.json(
@@ -167,13 +169,16 @@ export async function POST(request: NextRequest) {
           condition,
           reportText: result.text,
           latencyMs: Date.now() - start,
+          model: result.usedModel,
+          systemInstruction,
+          sentPrompt: prompt,
         };
       })
     );
     return NextResponse.json({
       ok: true,
       provider: config.provider,
-      model: config.modelId,
+      model: results[0]?.model ?? config.modelId,
       results,
     });
   } catch (err) {
